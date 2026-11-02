@@ -13,6 +13,7 @@ Choose sections based on the request. Keep relevant detail even when the PR is s
 <What changes and the smallest useful outcome.>
 Destination: <research / scoped issue drafts / implementation and PRs>.
 Related issues: <links and each issue's responsibility>.
+Linear tracking: <canonical issue/team, observed state, repo/branch, PRs, coverage and remaining work; read-only for plans>.
 
 ### Concrete scenarios
 
@@ -93,6 +94,9 @@ Alternatives: <Credible choice, tradeoff, reason for recommendation, evidence/co
 <PR boundaries and links once published; issue drafts if that is the destination.>
 <Passed checks, actual failures, baseline noise, pending CI, unavailable verification.>
 Security scan: <Reviewed revision/diff per repo, confirmed findings and disposition, recheck result, gaps>.
+Design review: <Reviewed revision, important findings and disposition, actual runtime/UI checks and gaps>.
+Visual evidence: <Checked flow diagram, application screenshots and design previews, reviewer-accessible links or actual limits>.
+Linear handoff: <Verified PR relationships, current issue state, required PRs still open, merge automation verified or setup gap>.
 ```
 
 A file-level plan should explain what changes and why each location owns it. A list of filenames without behavior is insufficient. An acceptance criterion such as "works correctly" is insufficient; describe a result someone can observe.
@@ -142,4 +146,4 @@ Keep implementation detail here when it helps delivery. Do not prescribe a file 
 
 ## PR handoff
 
-The PR body comes from `pr-automation` and its repository template. Pass it the final behavior and diff, approved scope, issue links, critical invariants, actual checks, and security-scan result. Use its Excalidraw workflow with the mer-inkdrop backup when a diagram helps review or is requested. The brief explains the full reasoning; the PR explains the change a reviewer is reviewing. Preserve material risks and verification limits in both.
+The PR body comes from `pr-automation` and its repository template. Pass it the final behavior and diff, approved scope, canonical issue mapping and coverage, critical invariants, actual checks, and security-scan result. It performs the focused design review and prepares a diagram by default, using Excalidraw with the mer-inkdrop backup, plus inspected application screenshots for UI work. Pass through explicit diagram preferences and existing current evidence. It verifies Linear PR relationships and the merge-completion path. The brief explains the full reasoning; the PR explains the change a reviewer is reviewing. Preserve material risks and verification limits in both.

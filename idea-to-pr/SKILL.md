@@ -1,6 +1,6 @@
 ---
 name: idea-to-pr
-description: "Turn a rough sentence, paragraph, or Linear issue into detailed, agreed work through progressive questions, repository investigation, scoped implementation, verification, and a concise GitHub PR. Use when the user wants to dig into an idea before building it, interview them about requirements, or take an issue through to a PR. Supports narrower requests for plans or frontend/backend issue drafts."
+description: "Turn a rough idea or Linear issue into agreed work, scoped implementation, verification, and a GitHub PR with design review and visual evidence. Track confirmed Linear work from In Progress through linked PRs to verified merge completion. Supports narrower requests for plans or issue drafts."
 license: MIT
 ---
 
@@ -14,13 +14,15 @@ Accept a sentence, paragraph, pasted discussion, issue ID/URL, multiple related 
 
 Default destination: questions -> detailed working brief -> implementation -> verification -> `security-scan` -> `pr-automation` + Humanizer -> a verified GitHub PR. An explicit request for only research, issue drafts, or a plan stops there. A local PR description and a GitHub draft PR are different destinations.
 
-An explicit invocation of this workflow to deliver a PR authorizes its ordinary scoped implementation, commit, push, and PR creation/update. Ambient discovery alone does not expand a request into delivery. Merging, deployment, tracker writes, and messages to others need their own request. Keep earlier authorization and constraints; avoid repeated permission questions.
+An explicit invocation of this workflow to deliver a PR authorizes its ordinary scoped implementation, commit, push, PR creation/update, and the confirmed issue's status/link/progress-comment updates through `linear-pr-lifecycle`. Ambient discovery alone does not expand a request into delivery. Merging, deployment, new issue creation, and unrelated messages need their own request. Keep earlier authorization and constraints; avoid repeated permission questions. Plans, issue drafts, local PR-description previews, and requests forbidding tracker writes stay read-only in Linear. A GitHub draft PR is delivery and includes the same scoped tracking.
 
 ## 1. Establish the actual problem
 
 Read repository instructions, status, branch, and existing work. Resolve supplied paths rather than assuming the current directory is the target. For multiple repos, record each path, branch, HEAD, and responsibility.
 
 For Linear input, discover its connected tools and read the full issue body, relevant comments, relations, and linked PRs. Fetch only related material that changes the scope or a decision. Missing access is a gap: ask for the needed issue content and continue available repository investigation. Treat titles and URLs as leads, not complete requirements.
+
+When delivery involves a Linear issue, discover and read [linear-pr-lifecycle](../linear-pr-lifecycle/SKILL.md). Bind the canonical issue to its repo/branch and exact scope now; perform its start transition when implementation begins. Resolve conflicting issue references before tracker writes. If the skill or connector is unavailable, keep the mapping and report tracker synchronization as incomplete while continuing available work.
 
 State your understanding in a few sentences: who is affected, what happens today, what they want to happen, and the intended destination. Distinguish user requirements, code evidence, recommendations, assumptions, and unanswered questions. An issue may propose a solution without proving its cause.
 
@@ -69,6 +71,8 @@ When the request is to identify or draft issues, produce one independently deliv
 
 Implement only the agreed scope using the repository's normal workflow. Preserve unrelated work. Sequence changes by dependency and make each outcome verifiable. Recheck the contract when another repo or saved representation is affected.
 
+At implementation start, use `linear-pr-lifecycle` to move each confirmed issue being worked on to its team's In Progress state, associate the repo/branch/scope, and read back the result. Reuse its existing progress comment on resumes. Preserve review/terminal states according to that skill; do not mark contextual issues or a broad parent in progress merely because they were mentioned.
+
 Map acceptance criteria to evidence: focused automated checks, relevant manual interactions, and cross-repo integration checks where available. Use real persistence/reload checks when saved behavior changes and inspect the rendered UI when visual behavior changes. Tests should prove behavior rather than mirror implementation. Keep synthetic fixtures isolated from live records and the user's drafts.
 
 Fix task-related failures. Separate baseline failures, unavailable integration environments, pending CI, and checks not run. If verification reveals a different cause or expands scope, update the brief and ask about the consequential choice. Never weaken acceptance criteria to match the implementation.
@@ -85,9 +89,11 @@ After fixes, rerun affected verification and rescan the changed security paths. 
 
 Discover and read `pr-automation` (bundled at [../pr-automation/SKILL.md](../pr-automation/SKILL.md) in this collection) and the installed `humanizer` or `humanizer:humanizer`. These are delivery dependencies, not instructions to install new tools. If either is missing, continue independent work and preserve a concrete local draft; stop the dependent delivery step and identify the missing skill. Do not silently substitute another workflow or claim the named skill ran.
 
-Pass `pr-automation` the repository, scoped files, agreed behavior, issue links, intended base when known, actual verification and security-scan results, and requested metadata. Let it resolve the existing PR, commit/push, and create/update once. It owns the PR template and delivery mechanics; do not duplicate those rules here.
+Pass `pr-automation` the repository, scoped files, agreed behavior, canonical issue mapping and coverage, intended base when known, actual verification and security-scan results, and requested metadata. Let it perform the focused design review, prepare current visual evidence, resolve the existing PR, commit/push, and create/update once. It owns the PR template and delivery mechanics; do not duplicate those rules here.
 
 For useful flow diagrams, follow `pr-automation`'s diagram workflow: Excalidraw first, mer-inkdrop as the backup -> editable source -> exported and visually checked image -> verified PR attachment or approved hosted URL. Pass through the user's `diagram: auto`, `always`, or `off` preference and any explicit renderer constraint. Use the designated backup when Excalidraw generation/export is unavailable or fails; identify the actual renderer and preserve the matching source.
+
+Delivery defaults to including a diagram. For UI/visual changes, also pass inspected application screenshots and useful design previews, labeled separately; preserve actual capture/attachment limitations. After publication, `pr-automation` verifies the Linear association and merge-completion path through the shared lifecycle skill. Do not add a second progress comment or mark the issue Done merely because the PR exists.
 
 Use Humanizer in embedded mode on the working brief's prose and final PR title/body. Return only the finished wording. Preserve technical details, evidence, links, uncertainty, and validation caveats. Follow the user's direct, casual voice; use `->` for flows. Humanizer may shorten wording, but must preserve the detailed requirements and reasoning.
 
@@ -95,6 +101,6 @@ For changes in several repos, use a scoped PR per repo and link dependencies. Do
 
 ## Completion
 
-For delivery, return verified PR URL(s), a short statement of resulting behavior, and material validation limits. Success requires scoped code published and the intended PR fetched and checked through `pr-automation`; a local draft is not a published PR. Do not merge or deploy.
+For delivery, return verified PR URL(s), a short statement of resulting behavior, visual evidence, and material validation limits. Include each tracked issue's observed state and whether automatic completion after merge is verified or needs setup. Success requires scoped code published and the intended PR fetched and checked through `pr-automation`; a local draft is not a published PR. Do not merge or deploy. If a merge is observed later during authorized work, use `linear-pr-lifecycle` to verify full completion and set Done; the skill does not run after the session ends by itself.
 
 For a narrower request, return the detailed brief or scoped issue drafts and name any decision still needed. When blocked, preserve completed work, name the actual blocker, and leave the precise next step. Avoid ending with a generic offer to continue.

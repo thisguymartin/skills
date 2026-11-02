@@ -21,31 +21,32 @@ Start with the skill that matches the task. Combine skills when the work needs m
 | Turn research into something readable | [plan-artifact](plan-artifact/SKILL.md) | Standalone HTML with offline diagrams, source links, and expandable detail |
 | Resolve questions about one feature | [feature-plan](feature-plan/SKILL.md) | Answers grounded in the ticket and repos, with current and proposed diagrams |
 | Explain architecture, costs, or operations | [architecture-report](architecture-report/SKILL.md) | A report at the levels your audience needs, from system context to code and data |
-| Take an idea through implementation to a PR | [idea-to-pr](idea-to-pr/SKILL.md) | Discovery questions, a brief, scoped changes, verification, security review, and a PR |
+| Take an idea through implementation to a PR | [idea-to-pr](idea-to-pr/SKILL.md) | Discovery, a brief, implementation, verification, design/security review, visuals, and Linear tracking |
 | Recover a previous decision | [session-history](session-history/SKILL.md) | Bounded searches of local Claude Code or Codex history |
 | Investigate AWS events, logs, or costs | [cloud-investigate](cloud-investigate/SKILL.md) | Evidence from native AWS CLI commands, Vantage, and available telemetry |
 | Save or recall research in Martin's Brain | [notion-brain](notion-brain/SKILL.md) | One organized Notion record, or context for the next investigation |
 | Query an endpoint already saved in Yaak | [yaak-query](yaak-query/SKILL.md) | A response tied to the intended request and environment |
 | Inspect DynamoDB through Dynomatic | [dynomatic-query](dynomatic-query/SKILL.md) | Bounded, read-only evidence about tables, keys, and item state |
 | Review a diff or service for security issues | [security-scan](security-scan/SKILL.md) | Findings confirmed against code, with impact and suggested fixes |
-| Create, update, or rewrite a PR | [pr-automation](pr-automation/SKILL.md) | A concise description, actual validation, and a diagram when useful |
+| Create, update, or rewrite a PR | [pr-automation](pr-automation/SKILL.md) | Design review, a concise description, validation, diagrams, UI screenshots, and issue links |
+| Track an issue through implementation and merge | [linear-pr-lifecycle](linear-pr-lifecycle/SKILL.md) | Verified In Progress/Done transitions, PR associations, and repeat-safe progress comments |
 | Draw a diagram and review annotations | [excalidraw](excalidraw/SKILL.md) | An editable local canvas: draw -> annotate -> revise |
 | Draw with multiple agents | [excalidraw-lanes](excalidraw-lanes/SKILL.md) | Optional canvas lanes when you explicitly request parallel drawing |
 
-Research stops at an explanation or plan. Ask explicitly to save to Notion, create issues, or deliver a PR. Invoking `idea-to-pr` to deliver a PR covers its scoped implementation, commit, push, and PR workflow; merging and deployment need their own request. A local preview or description edit keeps that narrower scope.
+Research stops at an explanation or plan. Ask explicitly to save to Notion, create issues, or deliver a PR. Invoking `idea-to-pr` to deliver a PR covers its scoped implementation, commit, push, PR workflow, and confirmed Linear issue's status/link/progress-comment updates; merging and deployment need their own request. A local preview or description edit keeps that narrower scope and does not change tracker state/comments.
 
 ## Install
 
 From this checkout, including local changes:
 
 ```bash
-npx skills@latest add . -a claude-code codex --skill idea-to-pr architecture-report feature-plan project-research gather-context plan-artifact session-history cloud-investigate notion-brain yaak-query dynomatic-query security-scan pr-automation excalidraw
+npx skills@latest add . -a claude-code codex --skill idea-to-pr architecture-report feature-plan project-research gather-context plan-artifact session-history cloud-investigate notion-brain yaak-query dynomatic-query security-scan pr-automation linear-pr-lifecycle excalidraw
 ```
 
 Add `-g` for a global install. To install the published GitHub version:
 
 ```bash
-npx skills@latest add thisguymartin/skills -g -a claude-code codex --skill idea-to-pr architecture-report feature-plan project-research gather-context plan-artifact session-history cloud-investigate notion-brain yaak-query dynomatic-query security-scan pr-automation excalidraw
+npx skills@latest add thisguymartin/skills -g -a claude-code codex --skill idea-to-pr architecture-report feature-plan project-research gather-context plan-artifact session-history cloud-investigate notion-brain yaak-query dynomatic-query security-scan pr-automation linear-pr-lifecycle excalidraw
 ```
 
 For one skill, use its folder name with `--skill`:
@@ -110,16 +111,25 @@ detailed brief with scoped frontend/backend work, acceptance criteria,
 and verification. Then implement and open the PRs.
 ```
 
-The workflow asks discovery questions, investigates the full path, and runs `security-scan` before delivery. It uses `pr-automation` and an installed Humanizer for final descriptions. Separate repos get scoped, linked PRs. To stop earlier, say "plan only" or "only draft the scoped issues". See the [interview guide](idea-to-pr/interview.md) and [working templates](idea-to-pr/templates.md).
+The workflow asks discovery questions, investigates the full path, and runs `security-scan` before delivery. It uses `pr-automation` for design review, diagrams, screenshots, and final delivery, plus an installed Humanizer for descriptions. With Linear access, `linear-pr-lifecycle` confirms the issue, marks implementation In Progress, and keeps its branch/PRs and scope in one progress comment. Separate repos get scoped, linked PRs. To stop earlier, say "plan only" or "only draft the scoped issues". See the [interview guide](idea-to-pr/interview.md) and [working templates](idea-to-pr/templates.md).
 
 For an existing change:
 
 ```text
 Use pr-automation to create or update this PR. Base: develop.
-Reviewers: alice. Diagram: auto. Keep it short.
+Reviewers: alice. Keep it short.
 ```
 
-Use `diagram: always` to request a diagram or `diagram: off` to skip it. Description edits do not commit or push. See the [description examples](pr-automation/description.md) and [diagram workflow](pr-automation/diagrams.md). Excalidraw is the first diagram option; the [mer-inkdrop](https://github.com/thisguymartin/mer-inkdrop) backup sends diagram source to mermaid.ink, so use sanitized source.
+Delivery runs a [focused design review](pr-automation/design-review.md), then prepares a diagram and relevant application screenshots before publishing. Diagrams default to `always` for delivery; use `diagram: auto` for meaningful flows only or `diagram: off` to skip them. Description edits do not commit or push. See the [description examples](pr-automation/description.md) and [diagram workflow](pr-automation/diagrams.md). Excalidraw is the first diagram option; the [mer-inkdrop](https://github.com/thisguymartin/mer-inkdrop) backup sends diagram source to mermaid.ink, so use sanitized source. Screenshots are attached directly to the target PR.
+
+For completion after the session ends, the workflow checks the existing [Linear GitHub automation](https://linear.app/docs/github) for the issue's team and repository. It reports unverified or missing setup instead of promising a background watcher. Partial work uses non-closing links; Done requires all required PRs merged and the issue's acceptance criteria covered. To reconcile a merge now:
+
+```text
+Use linear-pr-lifecycle for https://github.com/example/app/pull/42.
+Verify the merge and complete its Linear issue if the full scope is done.
+```
+
+This does not merge the PR or change team-wide settings. The [lifecycle verification scenarios](linear-pr-lifecycle/verification.md) cover retries, partial work, custom statuses, and closed-but-unmerged PRs.
 
 ### Gather evidence and keep the decision
 
@@ -161,6 +171,7 @@ Install only what your task needs. The bundled runtime helpers use Node's built-
 | Editable diagrams | Node and the [yctimlin Excalidraw MCP](https://github.com/yctimlin/mcp_excalidraw); bundled inbox for annotation diffs |
 | Notion saves | Connected Notion tools with page-write access; attachment tools for local files |
 | Idea-to-PR delivery | `security-scan`, `pr-automation`, an installed Humanizer, and the target repo's tooling |
+| Linear lifecycle tracking | `linear-pr-lifecycle`, connected Linear tools, GitHub merge evidence; existing Linear GitHub automation for updates after the session |
 
 On macOS with Homebrew:
 

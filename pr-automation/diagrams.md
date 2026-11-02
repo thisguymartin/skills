@@ -1,6 +1,6 @@
 # Diagrams for PRs
 
-Draw the changed behavior so a reviewer can follow it without tracing every file. Prefer Excalidraw; use [mer-inkdrop](https://github.com/thisguymartin/mer-inkdrop) as the backup when Excalidraw generation/export is unavailable or fails. Preserve editable source (`.excalidraw` or `.mmd`); the PR displays a checked rendered image. A request specifically requiring Excalidraw still needs that output unless the user accepts the backup.
+Draw the changed behavior after the focused design review so a reviewer can follow it without tracing every file. Prefer Excalidraw; use [mer-inkdrop](https://github.com/thisguymartin/mer-inkdrop) as the backup when Excalidraw generation/export is unavailable or fails. An explicit Mermaid request goes directly to the Mermaid path. Preserve editable source (`.excalidraw` or `.mmd`); the PR displays a checked rendered image when available. An explicit renderer-only request still needs that output unless the user accepts an alternative.
 
 ## Decide what to show
 
@@ -38,11 +38,11 @@ No live canvas/tools? If a local Excalidraw renderer is available, use it to cre
 
 mer-inkdrop uses the external `mermaid.ink` renderer even for `--output`; its URL contains reversibly encoded diagram source. This workflow permits that renderer for sanitized backup diagrams. Keep customer data, credentials, private logs, and sensitive details out of the source. Honor any task restriction against external rendering. It does not authorize uploading to other hosting services.
 
-If both renderers are unavailable, or rendering/download/visual verification fails, finish the body with a short `A -> B -> C` explanation and report the missing output. An explicit image-diagram request remains incomplete. Do not repeatedly retry an unchanged failure or report an unverified image as attached.
+If local/image renderers are unavailable or external rendering is disallowed, a fenced `mermaid` block in the PR body is a useful fallback: [GitHub renders Mermaid in PR Markdown](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams). Preserve the `.mmd` source and inspect the exact GitHub render when accessible. If rendering cannot be checked, say so; do not call source-only output a verified picture. If the diagram cannot be made usable, use a short `A -> B -> C` explanation and report the missing output. An explicit exported-image or Excalidraw request remains incomplete. Do not repeatedly retry an unchanged failure.
 
-## Put the image in the PR
+## Put diagrams and screenshots in the PR
 
-A request for a PR diagram authorizes attaching the sanitized image to that target PR and using the designated mer-inkdrop/mermaid.ink backup above. It does not authorize other public artifact hosting or adding generated files to the codebase. Keep raw customer data, credentials, and private payloads out of the diagram.
+PR delivery with visual evidence authorizes attaching sanitized diagrams, application screenshots, and design previews to that target PR; a local preview does not authorize uploads. The designated mer-inkdrop/mermaid.ink backup above is for sanitized diagram source only. This does not authorize other public artifact hosting or adding generated files to the codebase. Keep raw customer data, credentials, and private payloads out of shared images.
 
 Prefer a GitHub attachment through an available authenticated route. Check installed `gh pr create --help` or `gh pr edit --help` for `--attach` before using it; some versions lack it. If supported, pass the local image as an attachment alongside the body file, following the command's current reference-rewriting rules. Verify the fetched PR body contains the uploaded asset URL and the image actually opens for the intended reviewers.
 

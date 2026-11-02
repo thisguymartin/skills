@@ -23,7 +23,11 @@ Remove optional sections that add nothing. Required repository template fields t
 <Relevant passing check and observed behavior. Pending/not-run check or actual limitation.>
 ```
 
-Add `## Flow` only for a useful, visually checked image with one caption: Excalidraw by default or mer-inkdrop as the backup. Add a risk/rollout note only for a real migration, breaking change, operational risk, or required sequence. Put a related issue next to the behavior it explains. Use `Closes`/`Fixes` only when completing that issue is the intended merge effect.
+Add `## Flow` for the checked diagram with one caption: Excalidraw by default or Mermaid/mer-inkdrop as the backup. Delivery includes a diagram by default; respect explicit auto/off preferences. If only a native Mermaid block is available, identify it accurately and verify its GitHub rendering when accessible. State any requested image that could not be produced or attached.
+
+For UI/visual work, add `## Visual evidence` with reviewer-accessible application screenshots and useful design previews, clearly labeled. A design preview is not an application screenshot. Keep captions specific to the changed behavior and report actual capture/attachment limits. Summarize material design-review findings and their resolution in Review notes; keep the detailed review in the working brief.
+
+Add a risk/rollout note only for a real migration, breaking change, operational risk, or required sequence. Use canonical issue URLs and the [Linear lifecycle coverage rules](../linear-pr-lifecycle/SKILL.md): `Fixes` for complete scope, `Contributes to` for partial implementation, and `Related to` for context. Preserve manual links and checklist state. Tracker updates and future automatic completion must not be claimed before their respective verification.
 
 Changes: usually two to four bullets, grouped by behavior. Review notes: zero to three changed paths, linked to the PR's head revision when useful. Each note explains what deserves attention; `Updated handler` or `Modified types` adds nothing. Do not include line counts, an exhaustive file table, or a commit-by-commit narrative.
 
