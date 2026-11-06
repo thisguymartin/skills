@@ -28,6 +28,7 @@ Start with the skill that matches the task. Combine skills when the work needs m
 | Query an endpoint already saved in Yaak | [yaak-query](yaak-query/SKILL.md) | A response tied to the intended request and environment |
 | Inspect DynamoDB through Dynomatic | [dynomatic-query](dynomatic-query/SKILL.md) | Bounded, read-only evidence about tables, keys, and item state |
 | Review a diff or service for security issues | [security-scan](security-scan/SKILL.md) | Findings confirmed against code, with impact and suggested fixes |
+| Get the other model's review and apply critical fixes | [gizmo-crosscheck](gizmo-crosscheck/SKILL.md) | Claude -> Codex Astra/max or Sol/max; Codex -> Claude; plans and code, with a two-review limit |
 | Create, update, or rewrite a PR | [pr-automation](pr-automation/SKILL.md) | Design review, a concise description, validation, diagrams, UI screenshots, and issue links |
 | Track an issue through implementation and merge | [linear-pr-lifecycle](linear-pr-lifecycle/SKILL.md) | Verified In Progress/Done transitions, PR associations, and repeat-safe progress comments |
 | Draw a diagram and review annotations | [excalidraw](excalidraw/SKILL.md) | An editable local canvas: draw -> annotate -> revise |
@@ -40,13 +41,13 @@ Research stops at an explanation or plan. Ask explicitly to save to Notion, crea
 From this checkout, including local changes:
 
 ```bash
-npx skills@latest add . -a claude-code codex --skill idea-to-pr architecture-report feature-plan project-research gather-context plan-artifact session-history cloud-investigate notion-brain yaak-query dynomatic-query security-scan pr-automation linear-pr-lifecycle excalidraw
+npx skills@latest add . -a claude-code codex --skill idea-to-pr architecture-report feature-plan project-research gather-context plan-artifact session-history cloud-investigate notion-brain yaak-query dynomatic-query security-scan gizmo-crosscheck pr-automation linear-pr-lifecycle excalidraw
 ```
 
 Add `-g` for a global install. To install the published GitHub version:
 
 ```bash
-npx skills@latest add thisguymartin/skills -g -a claude-code codex --skill idea-to-pr architecture-report feature-plan project-research gather-context plan-artifact session-history cloud-investigate notion-brain yaak-query dynomatic-query security-scan pr-automation linear-pr-lifecycle excalidraw
+npx skills@latest add thisguymartin/skills -g -a claude-code codex --skill idea-to-pr architecture-report feature-plan project-research gather-context plan-artifact session-history cloud-investigate notion-brain yaak-query dynomatic-query security-scan gizmo-crosscheck pr-automation linear-pr-lifecycle excalidraw
 ```
 
 For one skill, use its folder name with `--skill`:
@@ -60,6 +61,15 @@ Use `skills@latest` in this checkout. The local npm package is also named `skill
 Installation adds instructions and bundled helpers. It does not configure MCP servers or remove older skills. Add `--skill excalidraw-lanes` if you need the optional companion. Humanizer is an external skill and must already be installed for `idea-to-pr` delivery.
 
 ## Try a workflow
+
+### Review with the other model
+
+```text
+Use gizmo-crosscheck to review this plan, then fix confirmed critical blockers.
+Use Astra/max as reviewer. After implementation, review the code too.
+```
+
+Claude-authored work goes to Codex Astra/max by default; Sol/max is selectable. Codex-authored work goes to Claude's configured model and effort, with optional overrides. The caller evaluates and applies critical fixes within the task's existing scope. Each checkpoint permits one initial review, one fix pass, and one final re-review; remaining blockers are reported. Nits, optional cleanup, and speculative issues do not trigger fixes. The skill adds no automatic watcher or hooks. Both CLIs must already be installed and authenticated.
 
 These prompts are examples. Replace paths, issue IDs, and resource names with your own. Database examples use synthetic identifiers.
 
@@ -317,6 +327,6 @@ npm run check
 npm test
 ```
 
-Checks cover skill metadata and local links. Synthetic tests also cover artifact preservation, HTML escaping, diagram revisions and recovery, canvas startup/persistence, history filters, and GitHub CLI argument safety. Live integrations, PR delivery, and attachments need verification in their own environments; tests do not write to AWS, Vantage, Linear, Notion, Slack, or GitHub.
+Checks cover skill metadata and local links. Synthetic tests also cover artifact preservation, HTML escaping, diagram revisions and recovery, canvas startup/persistence, history filters, GitHub CLI argument safety, and Gizmo Crosscheck's routing, critical-only reports, failure handling, and two-review limit. Live integrations, PR delivery, and attachments need verification in their own environments; tests do not write to AWS, Vantage, Linear, Notion, Slack, or GitHub.
 
 Source revisions and adaptations are recorded in [third-party notices](THIRD_PARTY_NOTICES.md). Original skills and scripts are [MIT](LICENSE). Notion and Yaak adaptations retain their notices; retained Excalidraw material has its source and license status documented separately.

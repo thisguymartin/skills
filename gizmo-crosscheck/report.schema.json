@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "summary": { "type": "string" },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "severity": { "type": "string", "enum": ["critical"] },
+          "title": { "type": "string" },
+          "location": { "type": "string" },
+          "trigger": { "type": "string" },
+          "impact": { "type": "string" },
+          "evidence": { "type": "string" },
+          "suggested_fix": { "type": "string" },
+          "verification": { "type": "string" }
+        },
+        "required": ["severity", "title", "location", "trigger", "impact", "evidence", "suggested_fix", "verification"]
+      }
+    },
+    "coverage_gaps": { "type": "array", "items": { "type": "string" } }
+  },
+  "required": ["summary", "findings", "coverage_gaps"]
+}

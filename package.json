@@ -9,7 +9,7 @@
   },
   "scripts": {
     "check": "node .github/scripts/validate-skills.ts",
-    "test": "node --test .github/scripts/tooling.test.ts .github/scripts/runtime.test.ts"
+    "test": "node --test .github/scripts/tooling.test.ts .github/scripts/runtime.test.ts .github/scripts/gizmo-crosscheck.test.ts"
   },
   "devDependencies": {
     "yaml": "^2.9.1"
