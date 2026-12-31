@@ -39,7 +39,8 @@ if (output >= 0) { writeFileSync(args[output + 1], process.env.CROSSCHECK_FIXTUR
 else console.log(process.env.CROSSCHECK_FIXTURE_RAW ?? JSON.stringify(process.env.CROSSCHECK_FIXTURE_ENVELOPE ? JSON.parse(process.env.CROSSCHECK_FIXTURE_ENVELOPE) : {subtype:'success', is_error:false, structured_output:review}));
 `;
   for (const name of ['codex', 'claude']) writeFileSync(join(bin, name), stub, { mode: 0o755 });
-  const env = { ...process.env, PATH: bin + delimiter + process.env.PATH, CROSSCHECK_FIXTURE_LOG: log, GIZMO_CROSSCHECK_ACTIVE: '' };
+  // HOME is the fixture folder, so a run never reads this machine's shared model file.
+  const env = { ...process.env, HOME: path, PATH: bin + delimiter + process.env.PATH, CROSSCHECK_FIXTURE_LOG: log, GIZMO_CROSSCHECK_ACTIVE: '' };
   function run(author = 'claude', result: unknown = clear, extra: string[] = [], overrides: Record<string, string> = {}) {
     return new Promise<{ code: number; stdout: string; stderr: string }>(resolvePromise => {
       execFile(process.execPath, [script, '--author', author, '--stage', 'code', '--root', root, '--packet', packet, '--out', out, ...extra], {
@@ -48,7 +49,7 @@ else console.log(process.env.CROSSCHECK_FIXTURE_RAW ?? JSON.stringify(process.en
     });
   }
   const calls = () => existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : [];
-  return { root, out, packet, run, calls };
+  return { home: path, root, out, packet, run, calls };
 }
 
 test('Claude-authored work uses Astra/max in a non-delegating read-only Codex session', async t => {
@@ -57,7 +58,7 @@ test('Claude-authored work uses Astra/max in a non-delegating read-only Codex se
   assert.equal(result.code, 0, result.stderr);
   const report = JSON.parse(result.stdout);
   assert.equal(report.reviewer, 'codex');
-  assert.equal(report.requested_model, 'gpt-6-astra');
+  assert.equal(report.requested_model, 'gpt-6.3-astra');
   assert.equal(report.effort, 'max');
   assert.equal(report.status, 'no_critical_issues');
   const call = f.calls()[0];
@@ -73,11 +74,33 @@ test('Sol remains at max and packet contents are passed intact over stdin', asyn
   writeFileSync(f.packet, text);
   const result = await f.run('claude', clear, ['--model', 'sol']);
   assert.equal(result.code, 0, result.stderr);
-  assert.equal(JSON.parse(result.stdout).requested_model, 'gpt-6.1-sol');
+  assert.equal(JSON.parse(result.stdout).requested_model, 'gpt-6.2-sol');
   const call = f.calls()[0];
   assert.ok(call.args.includes('model_reasoning_effort="max"'));
   assert.ok(call.input.includes(JSON.stringify(text)));
   assert.ok(!call.args.some((arg: string) => arg.includes('$(touch')));
+});
+
+test('the shared model file replaces a built-in Codex ID and a broken one launches no model', async t => {
+  const shared = (f: ReturnType<typeof fixture>, text: string) => {
+    mkdirSync(join(f.home, '.agents'));
+    writeFileSync(join(f.home, '.agents', 'models.json'), text);
+  };
+  const chosen = fixture(t);
+  shared(chosen, JSON.stringify({ codex: { astra: 'gpt-9-test' }, other: { astra: 'ignored' } }));
+  const result = await chosen.run();
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).requested_model, 'gpt-9-test');
+  const call = chosen.calls()[0];
+  assert.equal(call.args[call.args.indexOf('--model') + 1], 'gpt-9-test');
+  for (const text of ['{ not json', JSON.stringify({ codex: { astra: 9 } }), JSON.stringify({ codex: { astra: '--help' } })]) {
+    const broken = fixture(t);
+    shared(broken, text);
+    const stopped = await broken.run();
+    assert.equal(stopped.code, 1);
+    assert.equal(JSON.parse(stopped.stderr).status, 'incomplete');
+    assert.equal(broken.calls().length, 0);
+  }
 });
 
 test('Codex-authored work uses Claude with only reading tools and structured results', async t => {
