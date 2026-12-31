@@ -16,8 +16,10 @@ Use the family that authored the artifact, which can differ from the current hos
 
 | Author | Reviewer | Default |
 |---|---|---|
-| Claude | Codex | `gpt-6-astra`, `max` reasoning; `--model sol` selects `gpt-6.1-sol` |
+| Claude | Codex | Astra, `max` reasoning; `--model sol` selects Sol |
 | Codex | Claude Code | Claude's configured model and effort; optionally pass `--model opus --effort max` |
+
+The Codex model IDs come from `codex.astra` and `codex.sol` in `~/.agents/models.json` when that file exists. Otherwise the helper uses `gpt-6.3-astra` and `gpt-6.2-sol`. A file it cannot read as JSON, or an ID that is not a model name, stops the review.
 
 The helper uses the installed CLIs and their existing authentication. Do not copy credentials, switch accounts, silently substitute a model, or install dependencies during a review. If `GIZMO_CROSSCHECK_ACTIVE=1`, this is already a reviewer session: do not invoke another review.
 

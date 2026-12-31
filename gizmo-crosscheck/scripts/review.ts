@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -19,7 +19,19 @@ const schemaText = readFileSync(schemaPath, 'utf8');
 const maxPacketBytes = 256 * 1024;
 const maxOutputBytes = 2 * 1024 * 1024;
 const timeoutMs = 10 * 60 * 1000;
-const codexModels = new Map([['astra', 'gpt-6-astra'], ['sol', 'gpt-6.1-sol'], ['gpt-6-astra', 'gpt-6-astra'], ['gpt-6.1-sol', 'gpt-6.1-sol']]);
+const builtInCodexModels = { astra: 'gpt-6.3-astra', sol: 'gpt-6.2-sol' };
+
+// ~/.agents/models.json is this machine's shared model list. Its codex entry replaces the built-in IDs.
+export function codexModels(file = join(homedir(), '.agents', 'models.json')): Map<string, string> {
+  const shared = existsSync(file) ? parseJson(readFileSync(file, 'utf8'), 'Shared model file') : {};
+  const listed = record(shared) && record(shared.codex) ? shared.codex : {};
+  const ids = Object.entries(builtInCodexModels).map(([name, builtIn]): [string, string] => {
+    const id = listed[name] ?? builtIn;
+    if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9.-]*$/.test(id)) throw new Error(`Shared model file has an invalid codex.${name}`);
+    return [name, id];
+  });
+  return new Map([...ids, ...ids.map(([, id]): [string, string] => [id, id])]);
+}
 
 export function options(args: string[]): Options | null {
   const { values } = parseArgs({ args, options: {
@@ -33,7 +45,7 @@ export function options(args: string[]): Options | null {
   if (values.effort && !['low', 'medium', 'high', 'xhigh', 'max'].includes(values.effort)) throw new Error('Unsupported --effort');
   if (values.author === 'claude' && values.effort && values.effort !== 'max') throw new Error('Codex reviews use max reasoning');
   const model = values.author === 'claude'
-    ? codexModels.get(values.model ?? 'astra')
+    ? codexModels().get(values.model ?? 'astra')
     : values.model;
   if (values.author === 'claude' && !model) throw new Error('Choose --model astra or sol for a Codex review');
   if (values.author === 'codex' && model && !/^(opus|fable|sonnet|claude-[a-z0-9.-]+)$/.test(model)) throw new Error('Use a Claude model name for --model');

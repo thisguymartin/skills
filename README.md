@@ -69,7 +69,7 @@ Use gizmo-crosscheck to review this plan, then fix confirmed critical blockers.
 Use Astra/max as reviewer. After implementation, review the code too.
 ```
 
-Claude-authored work goes to Codex Astra/max by default; Sol/max is selectable. Codex-authored work goes to Claude's configured model and effort, with optional overrides. The caller evaluates and applies critical fixes within the task's existing scope. Each checkpoint permits one initial review, one fix pass, and one final re-review; remaining blockers are reported. Nits, optional cleanup, and speculative issues do not trigger fixes. The skill adds no automatic watcher or hooks. Both CLIs must already be installed and authenticated.
+Claude-authored work goes to Codex Astra/max by default; Sol/max is selectable. Their model IDs come from `~/.agents/models.json` when it exists. Codex-authored work goes to Claude's configured model and effort, with optional overrides. The caller evaluates and applies critical fixes within the task's existing scope. Each checkpoint permits one initial review, one fix pass, and one final re-review; remaining blockers are reported. Nits, optional cleanup, and speculative issues do not trigger fixes. The skill adds no automatic watcher or hooks. Both CLIs must already be installed and authenticated.
 
 These prompts are examples. Replace paths, issue IDs, and resource names with your own. Database examples use synthetic identifiers.
 
